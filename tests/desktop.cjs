@@ -34,12 +34,12 @@ const { _electron } = require(process.env.PW || "playwright");
         ]);
       const games = [1, 2, 3].map((id) => ({
         game_id: id,
-        home_team: { title: "Green" },
+        home_team: { title: "Green", name: "green" },
         away_team: { title: id === 3 ? "Yellow" : "Red" },
-        base_path: "/api/teams/" + id,
-        full_date: "2026-05-04",
+        webapp_storage_type: "wasabi",
+        date: "2026-05-04",
       }));
-      s.protocol.handle("https", (req) => {
+      s.protocol.handle("https", async (req) => {
         const path = new URL(req.url).pathname;
         if (path === "/")
           return new Response("<p>Signed in</p>", {
@@ -50,6 +50,7 @@ const { _electron } = require(process.env.PW || "playwright");
           return path.includes("gamevideo1.")
             ? new Response("#EXTM3U\n#EXTINF:2,\nclip.ts")
             : new Response(null, { status: 404 });
+        if(path.endsWith("/games")) await new Promise(resolve=>setTimeout(resolve,750));
         const data = path.endsWith("/self")
           ? { user_id: 1 }
           : path.endsWith("/teams")
@@ -63,6 +64,9 @@ const { _electron } = require(process.env.PW || "playwright");
     });
     page.setDefaultTimeout(10000);
     await page.click("#login");
+    await page.locator("#loading").waitFor()
+    await page.locator("#welcome").waitFor({state:"hidden"})
+    await page.getByText(/0 of 1 teams/).waitFor()
     await page.fill("#search", "Red");
     await page.click("#select");
     await page.click("#choose");
