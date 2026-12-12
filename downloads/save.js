@@ -67,8 +67,10 @@ async function save(g,dir,ffmpeg,request,signal,report){
   let done=0
   async function convert(args,file,seconds){
     report('Creating MP4…')
-    const {stdout}=await promisify(execFile)(ffmpeg,['-nostdin','-loglevel','error','-progress','pipe:1',...args,'-c','copy',file],{cwd:tmp,signal,windowsHide:true,maxBuffer:8388608})
-    const time=Number([...stdout.matchAll(/out_time_ms=(\d+)/g)].at(-1)?.[1])/1e6
+    await promisify(execFile)(ffmpeg,['-nostdin','-loglevel','error',...args,'-c','copy',file],{cwd:tmp,signal,windowsHide:true,maxBuffer:8388608})
+    const {stderr}=await promisify(execFile)(ffmpeg,['-nostdin','-hide_banner','-i',file,'-t','0','-c','copy','-f','null','-'],{cwd:tmp,signal,windowsHide:true})
+    const duration=stderr.match(/Duration: (\d+):(\d+):([\d.]+)/)
+    const time=duration && (+duration[1]*3600 + +duration[2]*60 + +duration[3])
     if(!(time>=seconds*.98))throw Error('Incomplete video')
   }
   try{
