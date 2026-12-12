@@ -29,6 +29,7 @@ async function build(target) {
     overwrite: true,
     extraResource: [binary],
   });
+  fs.cpSync("notices", path.join(folder, "notices"), { recursive: true });
   const zip = path.resolve("dist/Game-Saver-" + target + ".zip");
   fs.rmSync(zip, { force: true });
   if (mac) {
@@ -36,6 +37,9 @@ async function build(target) {
     run("codesign", ["--force", "--deep", "--sign", "-", app]);
     run("codesign", ["--verify", "--deep", "--strict", app]);
     run("ditto", ["-c", "-k", "--keepParent", app, zip]);
+    run("zip", ["-qr", zip, "LICENSE", "LICENSES.chromium.html", "notices"], {
+      cwd: folder,
+    });
   } else run("zip", ["-qr", zip, "."], { cwd: folder });
   console.log(zip);
 }
