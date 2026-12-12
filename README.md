@@ -3,7 +3,7 @@
 ## Quick start
 
 1. Unzip the file for your computer. On Mac, open **Game Saver.app**. On Windows, use **Extract All**, keep the folder together and open **Game Saver.exe**.
-2. Choose **Sign in with Trace**. Enter your own email and the code Trace sends you. The window closes when sign-in completes.
+2. Choose **Sign in with Trace**. Enter your own email and the code Trace sends you. The window closes when sign-in completes. A loading screen shows how many teams have been checked and how many games were found. Game Saver searches your own teams and linked family accounts.
 3. Search by team, opponent or date (YYYY-MM-DD), or filter by year. Check individual games or choose **Select results**. Selections carry across searches. **Clear all** resets them.
 4. Choose **Download**. Keep Game Saver open until it finishes. **Open folder** shows the MP4s in Downloads → Trace Games unless you chose another folder.
 
@@ -11,7 +11,7 @@ Only save games you have permission to download. Allow extra disk space for temp
 
 ## Limitations
 
-These are local test builds. macOS may block an unnotarized app and Windows may warn about an unknown publisher. The Mac builds are signed ad hoc. The Windows build is unsigned. No account data is packaged. Sign-in uses a temporary Electron browser session that clears on exit. The app relies on Trace's current web interface and account permissions. A real account is needed to verify team visibility and playback.
+These are local test builds. macOS may block an unnotarized app and Windows may warn about an unknown publisher. The Mac builds are signed ad hoc. The Windows build is unsigned. No account data is packaged. Sign-in uses a temporary Electron browser session that clears on exit. The app relies on Trace's current web interface and account permissions. Trace may list games whose video files are missing. The library excludes records marked as not ready and shows the unavailable count. It derives missing video paths from the home team name and game ID. Playlist availability is checked when downloading.
 
 The desktop app follows the full-game workflow in trace_dl.py. It checks up to six numbered periods, treats 403 and 404 playlist responses as unavailable, and joins available periods. Check the length before relying on a copy. Missing segments within a period fail the game. Encrypted playlists, highlights and other media formats are unsupported. Dates use Pacific time. Two games run concurrently with up to four segment requests each.
 

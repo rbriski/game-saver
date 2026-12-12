@@ -66,15 +66,42 @@ test("bounded parallel work", async () => {
   assert.equal(peak, 2);
   assert.equal(total, 10);
 });
-test("builds Trace team video paths and reports loading progress across teams",async()=>{
- const games=[{game_id:12,date:'2023-03-04',home_team:{name:'blue',title:'Blue'},webapp_ready:1,webapp_storage_type:'wasabi'},
- {game_id:14,date:'2023-04-04',home_team:{name:'gold'},webapp_ready:1,webapp_storage_type:'s3'}]
- const responses={'users/self':{user_id:1},'users/self/teams':[{team_id:2},{team_id:3}],
- 'teams/2/games':[games[0],{...games[0],game_id:13,webapp_ready:0}],'teams/3/games':[games[1]]}
- const progress=[]
- const result=await library(async path=>responses[path]||[],msg=>progress.push(msg))
- assert.deepEqual(result.games.map(g=>g.base),['https://qaapi.go.traceup.com/api/teams/gold/games/gold-14','/api/teams/blue/games/blue-12'])
- assert.equal(result.unavailable,1)
- assert.equal(result.teamCount,2)
- assert.match(progress.at(-1),/2 of 2 teams/)
-})
+test("builds Trace team video paths and reports loading progress across teams", async () => {
+  const games = [
+    {
+      game_id: 12,
+      date: "2023-03-04",
+      home_team: { name: "blue", title: "Blue" },
+      webapp_ready: 1,
+      webapp_storage_type: "wasabi",
+    },
+    {
+      game_id: 14,
+      date: "2023-04-04",
+      home_team: { name: "gold" },
+      webapp_ready: 1,
+      webapp_storage_type: "s3",
+    },
+  ];
+  const responses = {
+    "users/self": { user_id: 1 },
+    "users/self/teams": [{ team_id: 2 }, { team_id: 3 }],
+    "teams/2/games": [games[0], { ...games[0], game_id: 13, webapp_ready: 0 }],
+    "teams/3/games": [games[1]],
+  };
+  const progress = [];
+  const result = await library(
+    async (path) => responses[path] || [],
+    (msg) => progress.push(msg),
+  );
+  assert.deepEqual(
+    result.games.map((g) => g.base),
+    [
+      "https://qaapi.go.traceup.com/api/teams/gold/games/gold-14",
+      "/api/teams/blue/games/blue-12",
+    ],
+  );
+  assert.equal(result.unavailable, 1);
+  assert.equal(result.teamCount, 2);
+  assert.match(progress.at(-1), /2 of 2 teams/);
+});

@@ -66,6 +66,11 @@ function status(id, s) {
   if (outputs.has(id)) outputs.get(id).textContent = s;
 }
 window.saver.onStatus((id, s) => {
+  if (id === null) {
+    el("stage").textContent = "Loading your games";
+    el("detail").textContent = s;
+    return;
+  }
   if (busy && !finished.has(id)) status(id, s);
 });
 const finished = new Set();
@@ -73,6 +78,17 @@ async function run(name) {
   const ids = [...selected];
   const downloading = name === "download";
   busy = true;
+  const loading = name === "login" || name === "refresh";
+  if (loading) {
+    el("welcome").hidden = el("library").hidden = true;
+    el("loading").hidden = false;
+    el("stage").textContent =
+      name === "login" ? "Signing in to Trace" : "Loading your games";
+    el("detail").textContent =
+      name === "login"
+        ? "Finish signing in in the Trace window."
+        : "Finding your teams…";
+  }
   for (const b of document.querySelectorAll("button"))
     b.disabled = !["stop", "open"].includes(b.id);
   el("stop").hidden = !downloading;
@@ -85,9 +101,6 @@ async function run(name) {
   const notice = el("notice");
   notice.textContent =
     {
-      login:
-        "Finish signing in in the Trace window. Your games will load automatically.",
-      refresh: "Loading games…",
       download: "Saving up to two games at once. Keep Game Saver open.",
     }[name] || "";
   try {
@@ -110,11 +123,25 @@ async function run(name) {
       );
       el("welcome").hidden = !!data.games;
       el("account").hidden = el("library").hidden = !data.games;
-      if (data.failed)
-        notice.textContent = "Some teams could not load. Try Refresh games.";
-      else if (data.games && !games.length)
-        notice.textContent =
-          "No game videos found. Check your Trace account and refresh.";
+      if (data.games) {
+        const messages = [
+          data.teamCount
+            ? data.teamCount +
+              " " +
+              (data.teamCount === 1 ? "team" : "teams") +
+              " found."
+            : "No teams found for this account.",
+        ];
+        if (data.unavailable)
+          messages.push(
+            data.unavailable + " game records unavailable or still processing.",
+          );
+        if (data.failed)
+          messages.push("Some lookups failed. Try Refresh games.");
+        else if (data.teamCount && !games.length)
+          messages.push("No games ready to download.");
+        notice.textContent = messages.join(" ");
+      }
     }
     if (name === "choose" && !data.error) statuses.clear();
     if (downloading && !data.error) {
@@ -137,6 +164,11 @@ async function run(name) {
   } catch {
     notice.textContent = "Something went wrong. Please try again.";
   } finally {
+    if (loading) {
+      el("loading").hidden = true;
+      el("welcome").hidden = !el("account").hidden;
+      el("library").hidden = el("account").hidden;
+    }
     busy = false;
     for (const b of document.querySelectorAll("button")) b.disabled = false;
     el("stop").hidden = true;

@@ -44,11 +44,13 @@ async function action(event, name, ids) {
     if (name === "login" && !(await trace.login(win)))
       return { error: "Sign-in closed. Try again when ready." };
     if (name === "login" || name === "refresh") {
-      const data = await trace.load();
+      const data = await trace.load((message) => progress(null, message));
       games = data.games;
       return {
         games: games.map(({ base, ...row }) => row),
         failed: data.failed,
+        teamCount: data.teamCount,
+        unavailable: data.unavailable,
         dir,
       };
     }

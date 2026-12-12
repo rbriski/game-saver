@@ -6,15 +6,33 @@ function dateOf(raw) {
     timeZone: "America/Los_Angeles",
   });
 }
-async function library(get) {
+function videoBase(g) {
+  if (/^\/[^/]/.test(g.base_path || "")) return g.base_path.replace(/\/+$/, "");
+  const name = g.home_team?.name;
+  if (!name || name === "." || name === "..") return null;
+  const slug = encodeURIComponent(name);
+  const host =
+    g.webapp_storage_type === "s3" ? "https://qaapi.go.traceup.com" : "";
+  const sport = g.sport_type === "baseball" ? "/baseball" : "";
+  return (
+    host + sport + "/api/teams/" + slug + "/games/" + slug + "-" + g.game_id
+  );
+}
+async function library(get, report = () => {}) {
+  report("Finding your teams…");
   const user = await get("users/self");
   const teams = await get("users/self/teams");
   let failed = 0;
+  let unavailable = 0,
+    done = 0;
   const related = new Set();
   for (const type of ["child", "parent"]) {
     const rows = await get(
       "users/" + user.user_id + "/relations?relation_type=" + type,
-    ).catch(() => []);
+    ).catch(() => {
+      failed++;
+      return [];
+    });
     for (const r of Object.values(rows || {})) {
       for (const id of [
         r.related_user?.user_id,
@@ -40,16 +58,32 @@ async function library(get) {
       .map((t) => t.team_id ?? t.team?.team_id)
       .filter((id) => Number(id) > 0),
   );
+  function update() {
+    report(
+      "Checked " +
+        done +
+        " of " +
+        ids.size +
+        " teams • " +
+        games.size +
+        " games found",
+    );
+  }
+  update();
   await pool([...ids], 3, async (id) => {
     try {
       for (const g of Object.values(await get("teams/" + id + "/games"))) {
         const date = dateOf(g.full_date || g.date);
+        const base = videoBase(g);
         if (
           !date ||
           !/^\d+$/.test(g.game_id) ||
-          !/^\/[^/]/.test(g.base_path || "")
-        )
+          !base ||
+          (g.webapp_ready != null && Number(g.webapp_ready) === 0)
+        ) {
+          unavailable++;
           continue;
+        }
         const home = g.home_team?.title || g.home_team?.name || "Home";
         const away = g.away_team?.title || g.away_team?.name || "Away";
         const key = String(g.game_id);
@@ -60,14 +94,19 @@ async function library(get) {
           home,
           away,
           score: score.every((x) => x != null) ? score.join(" – ") : "vs",
-          base: g.base_path.replace(/\/+$/, ""),
+          base,
         });
       }
     } catch {
       failed++;
+    } finally {
+      done++;
+      update();
     }
   });
   return {
+    unavailable,
+    teamCount: ids.size,
     games: [...games.values()].sort((a, b) => b.date.localeCompare(a.date)),
     failed,
   };

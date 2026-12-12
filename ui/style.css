@@ -182,3 +182,22 @@ footer div button {
 #notice:empty {
   display: none;
 }
+.spinner {
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  border: 6px solid #cbe3d7;
+  border-top-color: #096551;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

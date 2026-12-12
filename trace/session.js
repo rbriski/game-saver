@@ -58,4 +58,9 @@ async function logout() {
   await account().clearStorageData();
   await account().clearCache();
 }
-module.exports = { login, logout, request, load: () => library(get) };
+module.exports = {
+  login,
+  logout,
+  request,
+  load: (report) => library(get, report),
+};

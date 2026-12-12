@@ -50,7 +50,8 @@ const { _electron } = require(process.env.PW || "playwright");
           return path.includes("gamevideo1.")
             ? new Response("#EXTM3U\n#EXTINF:2,\nclip.ts")
             : new Response(null, { status: 404 });
-        if(path.endsWith("/games")) await new Promise(resolve=>setTimeout(resolve,750));
+        if (path.endsWith("/games"))
+          await new Promise((resolve) => setTimeout(resolve, 750));
         const data = path.endsWith("/self")
           ? { user_id: 1 }
           : path.endsWith("/teams")
@@ -64,9 +65,9 @@ const { _electron } = require(process.env.PW || "playwright");
     });
     page.setDefaultTimeout(10000);
     await page.click("#login");
-    await page.locator("#loading").waitFor()
-    await page.locator("#welcome").waitFor({state:"hidden"})
-    await page.getByText(/0 of 1 teams/).waitFor()
+    await page.locator("#loading").waitFor();
+    await page.locator("#welcome").waitFor({ state: "hidden" });
+    await page.getByText(/0 of 1 teams/).waitFor();
     await page.fill("#search", "Red");
     await page.click("#select");
     await page.click("#choose");
