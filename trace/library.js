@@ -11,6 +11,15 @@ function videoBase(g) {
   const name = g.home_team?.name;
   if (!name || name === "." || name === "..") return null;
   const slug = encodeURIComponent(name);
+  // Trace uses the original unprefixed route in us-east-1.
+  if (
+    g.region !== "us-east-1" &&
+    /^[a-z]{2}(?:-[a-z]+)+-\d+$/.test(g.region) &&
+    /^[a-z0-9_-]+$/i.test(g.sport_type || "")
+  ) {
+    const store = g.webapp_storage_type === "s3" ? "qaapi" : "api";
+    return `/${g.region}/${g.sport_type}/${store}/teams/${slug}/games/${slug}-${g.game_id}`;
+  }
   const host =
     g.webapp_storage_type === "s3" ? "https://qaapi.go.traceup.com" : "";
   const sport = g.sport_type === "baseball" ? "/baseball" : "";

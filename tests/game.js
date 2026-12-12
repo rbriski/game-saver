@@ -109,10 +109,10 @@ test("regional games use the Trace player path for both storage types", async ()
   const data = {
     "users/self": { user_id: 1 },
     "users/self/teams": [{ team_id: 1 }],
-    "teams/1/games": ["s3", "wasabi"].map((storage, i) => ({
+    "teams/1/games": ["s3", "wasabi", "wasabi"].map((storage, i) => ({
       game_id: 21 + i,
       date: "2026-12-09",
-      region: i ? "us-west-2" : "us-east-2",
+      region: ["us-east-2", "us-west-2", "us-east-1"][i],
       sport_type: "soccer",
       webapp_storage_type: storage,
       home_team: { name: "blue" },
@@ -124,6 +124,7 @@ test("regional games use the Trace player path for both storage types", async ()
     [
       "/us-east-2/soccer/qaapi/teams/blue/games/blue-21",
       "/us-west-2/soccer/api/teams/blue/games/blue-22",
+      "/api/teams/blue/games/blue-23",
     ],
   );
 });
