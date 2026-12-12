@@ -105,3 +105,25 @@ test("builds Trace team video paths and reports loading progress across teams", 
   assert.equal(result.teamCount, 2);
   assert.match(progress.at(-1), /2 of 2 teams/);
 });
+test("regional games use the Trace player path for both storage types", async () => {
+  const data = {
+    "users/self": { user_id: 1 },
+    "users/self/teams": [{ team_id: 1 }],
+    "teams/1/games": ["s3", "wasabi"].map((storage, i) => ({
+      game_id: 21 + i,
+      date: "2026-12-09",
+      region: i ? "us-west-2" : "us-east-2",
+      sport_type: "soccer",
+      webapp_storage_type: storage,
+      home_team: { name: "blue" },
+    })),
+  };
+  const result = await library(async (p) => data[p] || []);
+  assert.deepEqual(
+    result.games.map((g) => g.base),
+    [
+      "/us-east-2/soccer/qaapi/teams/blue/games/blue-21",
+      "/us-west-2/soccer/api/teams/blue/games/blue-22",
+    ],
+  );
+});
