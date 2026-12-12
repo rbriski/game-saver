@@ -1,0 +1,46 @@
+{
+  "source": [
+    "ui/**",
+    "trace/**",
+    "downloads/**",
+    "tests/**",
+    "*.py",
+    "build.js"
+  ],
+  "ignore": [],
+  "manifest": "package.json",
+  "size_line": 600,
+  "layers": {
+    "Interface": [
+      "ui/**"
+    ],
+    "Trace access": [
+      "trace/**"
+    ],
+    "Downloads": [
+      "downloads/**"
+    ],
+    "Tests and tooling": [
+      "tests/**",
+      "*.py",
+      "build.js"
+    ]
+  },
+  "entry": [
+    "ui/main.js",
+    "ui/preload.js",
+    "ui/screen.js",
+    "trace_dl.py"
+  ],
+  "public": [
+    "ui/preload.js",
+    "trace/library.js",
+    "downloads/save.js"
+  ],
+  "tooling": [
+    "tests/**",
+    "build.js"
+  ],
+  "schema": [],
+  "fenced": []
+}
