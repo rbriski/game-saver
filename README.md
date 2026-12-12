@@ -5,9 +5,9 @@
 1. Unzip the file for your computer. On Mac, open **Game Saver.app**. On Windows, use **Extract All**, keep the folder together and open **Game Saver.exe**.
 2. Choose **Sign in with Trace**. Enter your own email and the code Trace sends you. The window closes when sign-in completes. A loading screen shows how many teams have been checked and how many games were found. Game Saver searches your own teams and linked family accounts.
 3. Search by team, opponent or date (YYYY-MM-DD), or filter by year. Check individual games or choose **Select results**. Selections carry across searches. **Clear all** resets them.
-4. Choose **Download**. Keep Game Saver open until it finishes. **Open folder** shows the MP4s in Downloads → Trace Games unless you chose another folder.
+4. Choose **Download**. While games are downloading, keep searching and selecting games, then click **Add to queue**. Two games can run at once. The next waiting game starts automatically when either finishes or fails. Keep Game Saver open until the queue finishes. **Open folder** shows the MP4s in Downloads → Trace Games unless you chose another folder.
 
-Only save games you have permission to download. Allow extra disk space for temporary copies. **Stop downloads** keeps finished games. Click **Download** again to retry unfinished games from the beginning. Files with matching names are skipped. Move a file out of the folder to replace it.
+Only save games you have permission to download. Allow extra disk space for temporary copies. **Clear all** only clears new selections. **Stop downloads** cancels active and queued games and keeps finished files. When the queue ends, failed and stopped games are selected again. Click **Download** again to retry unfinished games from the beginning. Files with matching names are skipped. Move a file out of the folder to replace it.
 
 ## Limitations
 

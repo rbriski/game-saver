@@ -2,10 +2,10 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const trace = require("../trace/session");
-const { save, pool } = require("../downloads/save");
+const { save } = require("../downloads/save");
+const { DownloadQueue } = require("../downloads/queue");
 let win,
   dir,
-  controller,
   busy = false,
   games = [];
 const exe = process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg";
@@ -23,14 +23,29 @@ const binary = path.join(
 function progress(id, status) {
   if (!win.isDestroyed()) win.webContents.send("status", id, status);
 }
-async function action(event, name, ids) {
+const queue = new DownloadQueue(async (id, signal) => {
+  const game = games.find((g) => g.id === id);
+  progress(id, "Starting…");
+  try {
+    await fs.mkdir(dir, { recursive: true });
+    signal.throwIfAborted();
+    return await save(game, dir, binary, trace.request, signal, (s) =>
+      progress(id, s),
+    );
+  } catch (e) {
+    if (signal.aborted) return "Stopped";
+    if (e.code === "ENOSPC") return "Disk full";
+    return e.message === "No accessible video" ? e.message : "Failed · retry";
+  }
+});
+async function action(event, name, id) {
   if (
     event.sender !== win.webContents ||
     event.senderFrame !== win.webContents.mainFrame
   )
     return;
   if (name === "stop") {
-    controller?.abort();
+    queue.stop();
     return;
   }
   if (name === "open") {
@@ -39,6 +54,11 @@ async function action(event, name, ids) {
     return;
   }
   if (busy) return;
+  if (name === "download") {
+    if (!games.some((g) => g.id === id)) throw Error("Unknown game");
+    return queue.add(id);
+  }
+  if (queue.busy) return;
   busy = true;
   try {
     if (name === "login" && !(await trace.login(win)))
@@ -65,47 +85,9 @@ async function action(event, name, ids) {
       });
       if (!res.canceled) dir = res.filePaths[0];
     }
-    if (name === "download") {
-      await fs.mkdir(dir, { recursive: true });
-      controller = new AbortController();
-      const { signal } = controller;
-      const selected = new Set(ids);
-      const results = {};
-      function finish(id, status) {
-        results[id] = status;
-      }
-      await pool(
-        games.filter((g) => selected.has(g.id)),
-        2,
-        async (g) => {
-          if (signal.aborted) return finish(g.id, "Stopped");
-          try {
-            finish(
-              g.id,
-              await save(g, dir, binary, trace.request, signal, (s) =>
-                progress(g.id, s),
-              ),
-            );
-          } catch (e) {
-            finish(
-              g.id,
-              signal.aborted
-                ? "Stopped"
-                : e.code === "ENOSPC"
-                  ? "Disk full"
-                  : e.message === "No accessible video"
-                    ? e.message
-                    : "Failed · retry",
-            );
-          }
-        },
-      );
-      return { results, dir };
-    }
     return { dir };
   } finally {
     busy = false;
-    controller = null;
   }
 }
 app.whenReady().then(() => {
@@ -124,7 +106,7 @@ app.whenReady().then(() => {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
   win.on("close", (e) => {
-    if (controller) {
+    if (queue.busy) {
       e.preventDefault();
       dialog.showMessageBox(win, {
         message: "Stop the downloads before closing Game Saver.",
@@ -133,8 +115,8 @@ app.whenReady().then(() => {
     }
   });
   win.on("closed", () => app.quit());
-  ipcMain.handle("action", (e, name, ids) =>
-    action(e, name, ids).catch(() => ({
+  ipcMain.handle("action", (e, name, id) =>
+    action(e, name, id).catch(() => ({
       error: ["refresh", "login"].includes(name)
         ? "Could not load games. Check your connection and sign in again."
         : "Check the folder and available disk space.",

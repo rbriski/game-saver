@@ -5,6 +5,12 @@ let games = [],
 const selected = new Set(),
   outputs = new Map(),
   statuses = new Map();
+const pending = new Set(),
+  active = new Set(),
+  unfinished = new Set();
+let total = 0,
+  saved = 0,
+  stopping = false;
 function count() {
   el("count").textContent =
     visible.length +
@@ -14,8 +20,9 @@ function count() {
     selected.size +
     " selected";
   el("download").textContent =
-    "Download" + (selected.size ? " (" + selected.size + ")" : "");
-  el("download").disabled = busy || !selected.size;
+    (pending.size ? "Add to queue" : "Download") +
+    (selected.size ? " (" + selected.size + ")" : "");
+  el("download").disabled = busy || stopping || !selected.size;
 }
 function render() {
   const words = el("search").value.trim().toLowerCase().split(/\s+/);
@@ -33,7 +40,7 @@ function render() {
       const box = document.createElement("input");
       box.type = "checkbox";
       box.checked = selected.has(g.id);
-      box.disabled = busy;
+      box.disabled = busy || pending.has(g.id);
       box.onchange = () => {
         if (box.checked) selected.add(g.id);
         else selected.delete(g.id);
@@ -54,7 +61,9 @@ function render() {
 }
 el("search").oninput = el("season").onchange = render;
 el("select").onclick = () => {
-  visible.forEach((g) => selected.add(g.id));
+  visible.forEach((g) => {
+    if (!pending.has(g.id)) selected.add(g.id);
+  });
   render();
 };
 el("clear").onclick = () => {
@@ -71,12 +80,76 @@ window.saver.onStatus((id, s) => {
     el("detail").textContent = s;
     return;
   }
-  if (busy && !finished.has(id)) status(id, s);
+  if (!pending.has(id)) return;
+  status(id, s);
+  if (!active.has(id)) {
+    active.add(id);
+    queueSummary();
+  }
 });
-const finished = new Set();
-async function run(name) {
+function queueSummary() {
+  const running = pending.size > 0;
+  for (const id of ["choose", "refresh", "logout"]) el(id).disabled = running;
+  el("stop").hidden = !running;
+  el("stop").disabled = stopping;
+  el("notice").textContent = running
+    ? stopping
+      ? "Stopping downloads…"
+      : active.size +
+        " active • " +
+        (pending.size - active.size) +
+        " queued • " +
+        saved +
+        " saved • " +
+        unfinished.size +
+        " unfinished"
+    : saved +
+      " of " +
+      total +
+      " saved or already on disk." +
+      (unfinished.size
+        ? " Unfinished games remain selected for retry."
+        : " Click Open folder to watch.");
+  count();
+}
+async function download(id) {
+  let result;
+  try {
+    result = await window.saver.action("download", id);
+  } catch {
+    result = "Failed · retry";
+  }
+  pending.delete(id);
+  active.delete(id);
+  status(id, typeof result === "string" ? result : "Failed · retry");
+  if (["Saved", "Already saved"].includes(result)) saved++;
+  else unfinished.add(id);
+  if (!pending.size) {
+    stopping = false;
+    for (const failed of unfinished) selected.add(failed);
+    render();
+  } else if (outputs.has(id)) {
+    outputs.get(id).parentElement.querySelector("input").disabled = false;
+  }
+  queueSummary();
+}
+el("download").onclick = () => {
+  if (!pending.size) {
+    total = saved = 0;
+    unfinished.clear();
+  }
   const ids = [...selected];
-  const downloading = name === "download";
+  selected.clear();
+  for (const id of ids) {
+    if (!unfinished.delete(id)) total++;
+    pending.add(id);
+    status(id, "Queued");
+  }
+  render();
+  queueSummary();
+  ids.forEach(download);
+};
+async function run(name) {
   busy = true;
   const loading = name === "login" || name === "refresh";
   if (loading) {
@@ -91,20 +164,11 @@ async function run(name) {
   }
   for (const b of document.querySelectorAll("button"))
     b.disabled = !["stop", "open"].includes(b.id);
-  el("stop").hidden = !downloading;
-  el("download").hidden = downloading;
-  if (downloading) {
-    finished.clear();
-    ids.forEach((id) => status(id, "Queued"));
-  }
   render();
   const notice = el("notice");
-  notice.textContent =
-    {
-      download: "Saving up to two games at once. Keep Game Saver open.",
-    }[name] || "";
+  notice.textContent = "";
   try {
-    const data = await window.saver.action(name, ids);
+    const data = await window.saver.action(name);
     notice.textContent = data.error || "";
     if (data.dir) {
       el("folder").textContent = data.dir;
@@ -144,23 +208,6 @@ async function run(name) {
       }
     }
     if (name === "choose" && !data.error) statuses.clear();
-    if (downloading && !data.error) {
-      for (const id of ids) {
-        finished.add(id);
-        status(id, data.results[id]);
-        if (["Saved", "Already saved"].includes(data.results[id]))
-          selected.delete(id);
-      }
-      notice.textContent =
-        ids.length -
-        selected.size +
-        " of " +
-        ids.length +
-        " saved or already on disk." +
-        (selected.size
-          ? " Unfinished games remain selected for retry."
-          : " Click Open folder to watch.");
-    }
   } catch {
     notice.textContent = "Something went wrong. Please try again.";
   } finally {
@@ -172,18 +219,18 @@ async function run(name) {
     busy = false;
     for (const b of document.querySelectorAll("button")) b.disabled = false;
     el("stop").hidden = true;
-    el("download").hidden = false;
+
     render();
   }
 }
-for (const name of ["login", "logout", "refresh", "choose", "download"])
+for (const name of ["login", "logout", "refresh", "choose"])
   el(name).onclick = () => run(name);
 el("open").onclick = async () => {
   const result = await window.saver.action("open");
   if (result?.error) el("notice").textContent = result.error;
 };
 el("stop").onclick = () => {
-  el("stop").disabled = true;
-  el("notice").textContent = "Stopping…";
+  stopping = true;
+  queueSummary();
   window.saver.action("stop");
 };
