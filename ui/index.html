@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'"
+    />
+    <title>Game Saver</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <b><span>↓</span> Game Saver</b>
+      <div id="account" hidden>
+        <button id="refresh">Refresh games</button>
+        <button id="logout">Sign out</button>
+      </div>
+    </header>
+    <main id="welcome">
+      <div class="pitch"><i></i></div>
+      <small>TRACE • FULL GAMES</small>
+      <h1>Save your games</h1>
+      <p>
+        Sign in on Trace, choose your games and save them as MP4s.<br />Each
+        game includes all available periods in one file.
+      </p>
+      <button class="primary" id="login">Sign in with Trace →</button>
+      <p>You'll sign in again each time you open Game Saver.</p>
+    </main>
+    <section id="library" hidden>
+      <h2>Your games</h2>
+      <div class="bar">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search team, opponent or date"
+          aria-label="Search games"
+        /><select id="season" aria-label="Year"></select
+        ><button id="select">Select results</button
+        ><button id="clear">Clear all</button>
+      </div>
+      <div id="count"></div>
+      <div id="rows"></div>
+      <footer>
+        <div>
+          <div id="folder"></div>
+          <button id="choose">Change folder</button>
+          <button id="open">Open folder</button>
+        </div>
+        <button id="download" class="primary"></button
+        ><button id="stop" hidden>Stop downloads</button>
+      </footer>
+    </section>
+    <div id="notice" role="status"></div>
+    <script src="screen.js"></script>
+  </body>
+</html>
