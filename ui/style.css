@@ -30,11 +30,9 @@ footer {
 }
 b {
   font-size: 20px;
-}
-span {
-  background: #b3f084;
-  padding: 2px 9px;
-  border-radius: 9px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 main {
   text-align: center;
@@ -55,32 +53,9 @@ small {
   letter-spacing: 2px;
   font-weight: bold;
 }
-.pitch {
-  background: #105c4e;
-  position: relative;
-  border-radius: 20px;
-  margin: 0 auto 30px;
-  width: 205px;
-  height: 122px;
-  display: grid;
-  place-items: center;
-}
-.pitch:before,
-.pitch:after {
-  content: "";
-  position: absolute;
-  inset: 13px;
-  border: 2px solid #aff29c;
-}
-.pitch:after {
-  inset: 13px 50%;
-  border-width: 0 1px;
-}
-i {
-  height: 45px;
-  width: 45px;
-  border-radius: 50%;
-  border: 2px solid #aff29c;
+.logo {
+  display: block;
+  margin: 0 auto 18px;
 }
 button,
 input,
@@ -165,7 +140,6 @@ footer {
   border-top: 1px solid #dbe3df;
 }
 #folder {
-  max-width: 48vw;
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
@@ -200,4 +174,14 @@ footer div button {
   .spinner {
     animation: none;
   }
+}
+footer > div {
+  flex: 1;
+  min-width: 0;
+}
+footer > button {
+  white-space: nowrap;
+}
+#folder {
+  max-width: 100%;
 }

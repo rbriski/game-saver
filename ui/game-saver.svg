@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="turf" x2=".36" y2="1">
+      <stop stop-color="#23bd83"/><stop offset=".54" stop-color="#078466"/><stop offset="1" stop-color="#004339"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".2" y2="1">
+      <stop stop-color="#efff9a"/><stop offset="1" stop-color="#a5ef65"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#002922" flood-opacity=".42"/>
+    </filter>
+    <clipPath id="tile"><rect x="92" y="92" width="840" height="840" rx="195"/></clipPath>
+  </defs>
+  <rect x="92" y="92" width="840" height="840" rx="195" fill="url(#turf)" filter="url(#shadow)"/>
+  <g clip-path="url(#tile)">
+    <path d="M170 80v860M398 80v860M626 80v860M854 80v860" stroke="#004234" stroke-opacity=".13" stroke-width="114"/>
+    <g stroke="#bdffe0" stroke-opacity=".54" stroke-width="16" fill="none">
+      <path d="M92 512h203m434 0h203M298 92v101h428V92M298 932V831h428v101"/>
+      <circle cx="512" cy="512" r="217"/>
+    </g>
+    <rect x="96" y="96" width="832" height="832" rx="191" fill="none" stroke="#fff" stroke-opacity=".21" stroke-width="8"/>
+  </g>
+  <path d="M424 385 Q424 346 460 366 L665 488 Q704 512 665 536 L460 658 Q424 678 424 639Z" fill="#fafffc" filter="url(#shadow)"/>
+  <circle cx="778" cy="778" r="172" fill="url(#lime)" filter="url(#shadow)"/>
+  <path d="M778 677v177m-81-75 81 81 81-81" fill="none" stroke="#073f34" stroke-width="51" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

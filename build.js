@@ -22,6 +22,7 @@ async function build(target) {
     arch,
     out: "dist",
     name: "Game Saver",
+    icon: path.resolve(mac ? "icons/Game.icns" : "icons/Game.ico"),
     appBundleId: "com.gamesaver.desktop",
     electronVersion: require("electron/package.json").version,
     prune: false,
