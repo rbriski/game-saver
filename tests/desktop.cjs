@@ -32,6 +32,13 @@ const { _electron } = require(process.env.PW || "playwright");
           "mpegts",
           "pipe:1",
         ]);
+      let blocked = false;
+      const gate = new Promise(
+        (resolve) => (globalThis.releaseDownloads = resolve),
+      );
+      globalThis.blockDownloads = () => {
+        blocked = true;
+      };
       const games = [1, 2, 3].map((id) => ({
         game_id: id,
         home_team: { title: "Green", name: "green" },
@@ -45,7 +52,10 @@ const { _electron } = require(process.env.PW || "playwright");
           return new Response("<p>Signed in</p>", {
             headers: { "content-type": "text/html" },
           });
-        if (path.endsWith(".ts")) return new Response(clip);
+        if (path.endsWith(".ts")) {
+          if (blocked) await gate;
+          return new Response(clip);
+        }
         if (path.endsWith(".m3u8"))
           return path.includes("gamevideo1.")
             ? new Response("#EXTM3U\n#EXTINF:2,\nclip.ts")
@@ -76,7 +86,25 @@ const { _electron } = require(process.env.PW || "playwright");
     const assert = require("node:assert/strict");
     assert.match(await page.innerText("#count"), /0 selected/);
     assert.equal(require("node:fs").readdirSync(dest).length, 2);
-    require("node:fs").rmSync(dest, { recursive: true });
+    const fs = require("node:fs");
+    for (const f of fs.readdirSync(dest))
+      fs.unlinkSync(require("node:path").join(dest, f));
+    await app.evaluate(() => globalThis.blockDownloads());
+    await page.click("#choose");
+    await page.click("#select");
+    await page.click("#download");
+    await page.getByText(/2 active/).waitFor();
+    await page.fill("#search", "Yellow");
+    await page.check("#rows input");
+    await page.getByRole("button", { name: /Add to queue/ }).click();
+    await page.getByText(/1 queued/).waitFor();
+    await page.fill("#search", "");
+    await page.click("#select");
+    assert.match(await page.innerText("#count"), /0 selected/);
+    await app.evaluate(() => globalThis.releaseDownloads());
+    await page.getByText("3 of 3 saved", { exact: false }).waitFor();
+    assert.equal(fs.readdirSync(dest).length, 3);
+    fs.rmSync(dest, { recursive: true });
     await page.click("#logout");
     await page.locator("#login").waitFor();
   } finally {
