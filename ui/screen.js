@@ -117,11 +117,16 @@ async function download(id) {
   try {
     result = await window.saver.action("download", id);
   } catch {
-    result = "Failed · retry";
+    result = "App communication failed";
   }
   pending.delete(id);
   active.delete(id);
-  status(id, typeof result === "string" ? result : "Failed · retry");
+  status(
+    id,
+    typeof result === "string"
+      ? result
+      : result?.error || "App communication failed",
+  );
   if (["Saved", "Already saved"].includes(result)) saved++;
   else unfinished.add(id);
   if (!pending.size) {
@@ -233,4 +238,12 @@ el("stop").onclick = () => {
   stopping = true;
   queueSummary();
   window.saver.action("stop");
+};
+
+el("diagnostics").onclick = async () => {
+  const result = await window.saver.action("diagnostics");
+  if (result?.saved)
+    el("notice").textContent =
+      "Diagnostics saved. Review the text file before sharing.";
+  if (result?.error) el("notice").textContent = result.error;
 };

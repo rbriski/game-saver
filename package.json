@@ -1,7 +1,7 @@
 {
   "name": "game-saver",
   "productName": "Game Saver",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "main": "ui/main.js",
   "scripts": {

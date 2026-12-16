@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const trace = require("../trace/session");
+const { reason } = require("../downloads/recovery");
 const { save } = require("../downloads/save");
 const { DownloadQueue } = require("../downloads/queue");
 let win,
@@ -23,19 +24,37 @@ const binary = path.join(
 function progress(id, status) {
   if (!win.isDestroyed()) win.webContents.send("status", id, status);
 }
+const diagnostics = [];
+const labels = new Map();
 const queue = new DownloadQueue(async (id, signal) => {
   const game = games.find((g) => g.id === id);
+  if (!labels.has(id)) labels.set(id, labels.size + 1);
+  const log = (message) => {
+    diagnostics.push(
+      new Date().toISOString() + " game " + labels.get(id) + " " + message,
+    );
+    if (diagnostics.length > 2000) diagnostics.shift();
+  };
+  log("Starting");
   progress(id, "Starting…");
   try {
     await fs.mkdir(dir, { recursive: true });
     signal.throwIfAborted();
-    return await save(game, dir, binary, trace.request, signal, (s) =>
-      progress(id, s),
+    const result = await save(
+      game,
+      dir,
+      binary,
+      trace.request,
+      signal,
+      (s) => progress(id, s),
+      { log },
     );
+    log(result);
+    return result;
   } catch (e) {
-    if (signal.aborted) return "Stopped";
-    if (e.code === "ENOSPC") return "Disk full";
-    return e.message === "No accessible video" ? e.message : "Failed · retry";
+    const result = signal.aborted ? "Stopped" : reason(e);
+    log(result);
+    return result;
   }
 });
 async function action(event, name, id) {
@@ -44,6 +63,22 @@ async function action(event, name, id) {
     event.senderFrame !== win.webContents.mainFrame
   )
     return;
+  if (name === "diagnostics") {
+    const { canceled, filePath } = await dialog.showSaveDialog(win, {
+      title: "Save download diagnostics",
+      defaultPath: "Game-Saver-diagnostics.txt",
+      filters: [{ name: "Text", extensions: ["txt"] }],
+    });
+    if (canceled) return;
+    const header = [
+      "Game Saver",
+      app.getVersion(),
+      process.platform,
+      process.arch,
+    ].join(" ");
+    await fs.writeFile(filePath, [header, ...diagnostics, ""].join("\n"));
+    return { saved: true };
+  }
   if (name === "stop") {
     queue.stop();
     return;
@@ -75,6 +110,8 @@ async function action(event, name, id) {
       };
     }
     if (name === "logout") {
+      diagnostics.length = 0;
+      labels.clear();
       games = [];
       await trace.logout();
       return { signedOut: true };

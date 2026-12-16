@@ -132,6 +132,8 @@ strong {
   overflow-wrap: anywhere;
 }
 output {
+  max-width: 44%;
+  text-align: right;
   color: #116450;
   font-weight: 600;
 }
