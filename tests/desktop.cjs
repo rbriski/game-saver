@@ -15,6 +15,7 @@ const { _electron } = require(process.env.PW || "playwright");
         process.getBuiltinModule("os").tmpdir() + "/trace-flow-",
       );
       dialog.showOpenDialog = async () => ({ filePaths: [dest] });
+      dialog.showSaveDialog = async () => ({ filePath: dest + "/report.txt" });
       const clip = process
         .getBuiltinModule("child_process")
         .execFileSync(process.resourcesPath + "/ffmpeg", [
@@ -104,6 +105,12 @@ const { _electron } = require(process.env.PW || "playwright");
     await app.evaluate(() => globalThis.releaseDownloads());
     await page.getByText("3 of 3 saved", { exact: false }).waitFor();
     assert.equal(fs.readdirSync(dest).length, 3);
+    await page.click("#diagnostics");
+    await page.getByText(/Diagnostics saved/).waitFor();
+    const report = fs.readFileSync(dest + "/report.txt", "utf8");
+    assert.match(report, /game 1 Saved/);
+    assert.match(report, /MP4 duration/);
+    assert.doesNotMatch(report, /Green|Yellow|Red|traceup|trace-flow/);
     fs.rmSync(dest, { recursive: true });
     await page.click("#logout");
     await page.locator("#login").waitFor();
