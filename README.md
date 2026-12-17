@@ -2,21 +2,30 @@
 
 Save full games from your Trace teams as MP4 files on Mac or Windows. Game Saver is an independent desktop app. Only download recordings you have permission to save.
 
-## Download Game Saver 1.0.4
+## Download Game Saver 1.0.5
 
 | Computer | Download |
 | --- | --- |
-| Windows PC (x64) | [Game-Saver-Setup.exe](https://github.com/rbriski/game-saver/releases/download/v1.0.4/Game-Saver-Setup.exe) |
-| Mac with Apple silicon (M series) | [Mac ZIP](https://github.com/rbriski/game-saver/releases/download/v1.0.4/Game-Saver-darwin-arm64.zip) |
-| Mac with an Intel processor | [Intel Mac ZIP](https://github.com/rbriski/game-saver/releases/download/v1.0.4/Game-Saver-darwin-x64.zip) |
+| Windows PC (x64) | [game-saver-1.0.5-Setup.exe](https://github.com/rbriski/game-saver/releases/download/v1.0.5/game-saver-1.0.5-Setup.exe) |
+| Mac with Apple silicon (M series) | [game-saver-1.0.5-arm64.dmg](https://github.com/rbriski/game-saver/releases/download/v1.0.5/game-saver-1.0.5-arm64.dmg) |
 
-Choose one download. Each includes FFmpeg, so you don’t need a separate video converter or developer tools. [Release notes](https://github.com/rbriski/game-saver/releases/tag/v1.0.4) · [SHA-256 checksums](https://github.com/rbriski/game-saver/releases/download/v1.0.4/SHA256SUMS.txt)
+Choose one download. Each includes FFmpeg, so you don’t need a separate video converter or developer tools. [Release notes](https://github.com/rbriski/game-saver/releases/tag/v1.0.5)
 
-**Windows.** Close any running copy and double-click **Game-Saver-Setup.exe**. It installs for your Windows account without administrator privileges and adds desktop and Start menu shortcuts. The installer, app launcher and uninstaller are signed. SmartScreen may still warn about a new release.
+<details>
+<summary>SHA-256 checksums</summary>
+
+```text
+0432ee216acf6c3e76940f1a4157035083ce51809c843d181577ef40e05c89ee  game-saver-1.0.5-Setup.exe
+2638c5fdd29ffe386277827c59f8c3f052eae24ca88a9d7e114f68b1fb0a2303  game-saver-1.0.5-arm64.dmg
+```
+
+</details>
+
+**Windows.** Close any running copy and double-click **game-saver-1.0.5-Setup.exe**. It installs for your Windows account without administrator privileges and adds desktop and Start menu shortcuts. The installer, app launcher and uninstaller are signed. SmartScreen may still warn about a new release.
 
 If you used the old Windows ZIP, the installer leaves that copy in place. Use the new shortcuts from now on. Check for any files you want to keep before removing the old extracted folder. To uninstall the installed copy, close Game Saver and remove it from **Settings → Apps**. Your downloaded games stay in their folder.
 
-**Mac.** Check **Apple menu → About This Mac** for your chip or processor. Unzip the matching download, move **Game Saver.app** to Applications and open it. Quit the old version before replacing it. These builds are ad hoc signed and haven’t been notarized by Apple, so macOS may block them.
+**Mac.** This release requires Apple silicon. Check **Apple menu → About This Mac** for an Apple M-series chip. Quit any running copy of Game Saver, open the DMG and drag **Game Saver.app** to **Applications**. Eject the disk image and open Game Saver from Applications. The app and disk image are signed with a Developer ID and notarized by Apple.
 
 ## Save your games
 
@@ -56,8 +65,8 @@ Game Saver checks up to six numbered periods and joins the available ones. A 403
 
 On macOS, use Node 22.22.1 or compatible. Run `npm ci --force` to install the pinned FFmpeg binaries for all three target architectures. Use `npm start` for development, `npm test` for automated tests and `npm run build` to package the app into `dist/`. Packaging uses macOS codesign, ditto and zip. The standalone Python downloader is separate from the desktop app.
 
-The build script creates two Mac ZIPs and an unsigned Windows folder and ZIP. The Windows release uses a separate NSIS packaging step with Microsoft Artifact Signing for the launcher, uninstaller and final installer. See [third-party notices](notices/README.txt) for licenses and FFmpeg versions. Matching FFmpeg source archives are included on the [release page](https://github.com/rbriski/game-saver/releases/tag/v1.0.4).
+The build script creates two Mac ZIPs and an unsigned Windows folder and ZIP. For 1.0.5, the Apple silicon app was signed and packaged separately as a notarized DMG. The Windows release uses a separate NSIS packaging step with Microsoft Artifact Signing for the launcher, uninstaller and final installer. See [third-party notices](notices/README.txt) for licenses and FFmpeg versions. Matching FFmpeg source archives are included with the [1.0.4 release](https://github.com/rbriski/game-saver/releases/tag/v1.0.4).
 
 For the packaged Apple silicon UI test, run `PW=/absolute/path/to/playwright node tests/desktop.cjs` with an existing Playwright installation. It uses simulated account and video responses.
 
-For 1.0.4, the packaged Apple silicon UI test passed. Both Mac archives passed signature checks. The Intel app hasn’t been run on an Intel Mac. Automated Windows Server 2022 tests verified a standard-user install, signatures and timestamps, shortcuts, Settings registration, a simulated upgrade, a 30-second launch and uninstall with a sample download preserved. These checks didn’t cover interactive Windows 11 use or SmartScreen behavior.
+For 1.0.5, all 13 automated tests passed. The Apple silicon app and DMG passed signature and notarization checks. The app ran for 30 seconds from the mounted DMG. Automated Windows Server 2022 tests verified a standard-user install, signatures and timestamps, shortcuts, Settings registration, a simulated upgrade, a 30-second launch and uninstall with a sample download preserved. These checks didn’t cover interactive sign-in or downloads, an upgrade from a previous release, Windows 11 or SmartScreen.
